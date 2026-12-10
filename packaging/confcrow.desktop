@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Confcrow
+Comment=Check and tidy configuration files
+Comment[tr]=Ayar dosyalarını denetle ve düzenle
+Exec=/opt/confcrow/confcrow %F
+Icon=confcrow
+Categories=Development;Utility;
+MimeType=text/plain;application/json;application/yaml;application/toml;application/xml;
+Terminal=false

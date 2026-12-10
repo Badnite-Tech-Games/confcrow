@@ -1,0 +1,9 @@
+bin/
+obj/
+build/
+release/
+node_modules/
+tools/
+graphify-out/
+.env
+ui/app.js
