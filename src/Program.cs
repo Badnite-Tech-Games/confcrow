@@ -51,7 +51,7 @@ public static class Program
         {
             lock (onceGate)
             {
-                if (once is null || context.Request.Headers["X-Once"] != once || !Peer.IsOurUser(context.Connection.RemotePort, context.Connection.LocalPort)) return Results.StatusCode(403);
+                if (once is null || context.Request.Headers["X-Once"] != once || !Peer.IsOurUser(context.Connection.RemoteIpAddress, context.Connection.RemotePort, context.Connection.LocalPort)) return Results.StatusCode(403);
                 once = null;
                 return Results.Ok(new { token });
             }

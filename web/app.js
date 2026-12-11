@@ -21,6 +21,8 @@ history.replaceState(null, '', location.pathname);
 
 const prefs = { theme: '', lang: navigator.language.startsWith('tr') ? 'tr' : 'en', indent: 2 };
 const t = (key, ...values) => values.reduce((text, v, i) => text.replaceAll(`{${i}}`, () => v), TEXT[prefs.lang][key]);
+/** English needs its own wording for exactly one. */
+const count = (key, n) => t(n === 1 && TEXT[prefs.lang][key + '1'] ? key + '1' : key, n);
 /** The system dialogs only exist inside our own window. */
 const native = typeof window.external?.sendMessage === 'function';
 
@@ -254,7 +256,7 @@ function renderInspector() {
   const level = errors ? 'error' : warns ? 'warn' : notes ? 'info' : '';
   $('summary').className = level;
   $('verdict').textContent = t(errors ? 'mustFix' : warns ? 'look' : notes ? 'fine' : 'clean');
-  $('counts').textContent = d.issues.length ? [errors && t('errors', errors), warns && t('warnings', warns), notes && t('notes', notes)].filter(Boolean).join(', ') : t('cleanNote');
+  $('counts').textContent = d.issues.length ? [errors && count('errors', errors), warns && count('warnings', warns), notes && count('notes', notes)].filter(Boolean).join(', ') : t('cleanNote');
   $('issues').replaceChildren(...d.issues.map((i) => {
     const button = el('button', i.level);
     button.type = 'button';
@@ -287,7 +289,7 @@ function renderCenter() {
   merge = null;
   if (!comparing) return;
   const [before, after] = proposal != null ? [d.text, proposal] : [d.saved, d.text];
-  $('reviewTitle').textContent = proposal != null ? t('changes', changedLines(before, after)) : t(before === after ? 'same' : 'unsaved');
+  $('reviewTitle').textContent = proposal != null ? count('changes', changedLines(before, after)) : t(before === after ? 'same' : 'unsaved');
   $('reviewNote').textContent = proposal != null ? t('safe') : '';
   $('apply').hidden = proposal == null;
   $('discard').hidden = proposal == null;
@@ -306,7 +308,7 @@ function render(center = true) {
   $('save').disabled = !!d.id && !dirty(d);
   for (const b of $('mode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   $('detected').textContent = t(d.by === 'you' ? 'byYou' : d.by === 'name' ? 'byName' : 'byContent', TYPES[d.type]);
-  $('size').textContent = t('lines', d.text.replace(/\n$/, '').split('\n').length);
+  $('size').textContent = count('lines', d.text.replace(/\n$/, '').split('\n').length);
   $('eol').textContent = d.crlf ? 'CRLF' : 'LF';
   $('encoding').textContent = d.bom ? 'UTF-8 BOM' : 'UTF-8';
   renderInspector();
@@ -320,7 +322,7 @@ function renderSamples() {
     const found = check(type, s.text, {}).filter((i) => i.level !== 'info').length;
     const b = el('button');
     b.type = 'button';
-    b.append(el('i', 'track'), el('code', '', s.name), el('span', '', TYPES[type]), el('b', '', found ? t('problems', found) : t('untidy')));
+    b.append(el('i', found ? 'track' : 'track untidy'), el('code', '', s.name), el('span', '', TYPES[type]), el('b', '', found ? t('problems', found) : t('untidy')));
     b.onclick = () => select(addDoc({ name: s.name, text: s.text }));
     const item = el('li');
     item.append(b);

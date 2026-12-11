@@ -1,13 +1,13 @@
-/* Confcrow's own look: a plum "plumage" rail, a clean page, one marigold action, and crow tracks marking the lines.
+/* Confcrow's own look: a black rail, a quiet grey page, one marigold action, and crow tracks marking the lines.
    Controls sit where a Mac app would put them. */
 :root {
   color-scheme: light dark;
-  --bg: #fcfcfe; --side: #f1f0f6; --surface: #fff; --raised: #e8e6f0; --edge: #dedbe9;
-  --text: #221f33; --muted: #686480; --focus: #6a4fd6;
-  --rail: #2b2742; --rail-hi: #3d385c; --rail-text: #eceaf6; --rail-muted: #a9a4c6;
+  --bg: #fff; --side: #fafafa; --surface: #fff; --raised: #efeff1; --edge: #e4e4e7;
+  --text: #171717; --muted: #626267; --focus: #8a5a00;
+  --rail: #1b1b1d; --rail-hi: #2a2a2d; --rail-text: #ededed; --rail-muted: #9a9aa0;
   --gold: #f2b632; --gold-ink: #241c06;
   --bad: #cf2f4a; --warn: #b35c00; --good: #1b7f5a; --note: #5a63c8;
-  --key: #4b39b5; --string: #9a3b62; --number: #0f7460; --comment: #7b7890; --atom: #8a5a00;
+  --key: #3f46a8; --string: #9a3b62; --number: #0f7460; --comment: #737378; --atom: #8a5a00;
   --add: #1b7f5a22; --del: #cf2f4a1c;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, system-ui, sans-serif;
   --display: "DIN Alternate", Bahnschrift, "Roboto Condensed", "DejaVu Sans Condensed", system-ui, sans-serif;
@@ -17,22 +17,22 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #1e1c2b; --side: #242236; --surface: #2a2840; --raised: #35324e; --edge: #35324c;
-    --text: #edecf5; --muted: #9e9ab8; --focus: #a998ff;
-    --rail: #161420; --rail-hi: #2c2941;
+    --bg: #141415; --side: #19191b; --surface: #1f1f22; --raised: #28282c; --edge: #2b2b2e;
+    --text: #ededed; --muted: #98989e; --focus: #f2b632;
+    --rail: #0f0f10; --rail-hi: #232325;
     --bad: #ff7589; --warn: #ff9f45; --good: #4fd6a2; --note: #99a2ff;
-    --key: #b3a6ff; --string: #f29bbb; --number: #6fd9bd; --comment: #807c99; --atom: #f0c36a;
+    --key: #a9b8ff; --string: #f29bbb; --number: #6fd9bd; --comment: #85858b; --atom: #f0c36a;
     --add: #4fd6a224; --del: #ff758922;
   }
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1e1c2b; --side: #242236; --surface: #2a2840; --raised: #35324e; --edge: #35324c;
-  --text: #edecf5; --muted: #9e9ab8; --focus: #a998ff;
-  --rail: #161420; --rail-hi: #2c2941;
+  --bg: #141415; --side: #19191b; --surface: #1f1f22; --raised: #28282c; --edge: #2b2b2e;
+  --text: #ededed; --muted: #98989e; --focus: #f2b632;
+  --rail: #0f0f10; --rail-hi: #232325;
   --bad: #ff7589; --warn: #ff9f45; --good: #4fd6a2; --note: #99a2ff;
-  --key: #b3a6ff; --string: #f29bbb; --number: #6fd9bd; --comment: #807c99; --atom: #f0c36a;
+  --key: #a9b8ff; --string: #f29bbb; --number: #6fd9bd; --comment: #85858b; --atom: #f0c36a;
   --add: #4fd6a224; --del: #ff758922;
 }
 
@@ -59,7 +59,7 @@ button.icon { padding: 5px 8px; display: grid; place-items: center; }
 .seg button { background: none; min-height: 26px; padding: 3px 14px; }
 .seg button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 2px #0003; font-weight: 600; }
 
-/* rail: the same plum in both themes */
+/* rail: dark in both themes */
 #sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--rail); color: var(--rail-text); padding: 14px 10px 10px; user-select: none; }
 #sidebar button { background: none; }
 #sidebar button:hover:not(:disabled) { background: var(--rail-hi); }
@@ -91,10 +91,10 @@ h2 { margin: 18px 8px 6px; font-size: 12px; font-weight: 600; color: var(--rail-
 .raven { width: 18px; height: 16px; flex: none; background: currentColor; -webkit-mask: url(badnite.svg) center / contain no-repeat; mask: url(badnite.svg) center / contain no-repeat; }
 
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-#toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; padding: 10px 14px 10px 18px; border-bottom: 1px solid var(--edge); user-select: none; }
+#toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; min-height: 56px; padding: 12px 16px; border-bottom: 1px solid var(--edge); user-select: none; }
 .title strong { display: block; font: 600 19px/1.2 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .title small { display: block; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; min-height: 16px; }
-#mode { display: flex; gap: 16px; align-self: stretch; margin-block: -10px; }
+#mode { display: flex; gap: 16px; align-self: stretch; margin-block: -12px; }
 #mode button { background: none; border-radius: 0; padding: 0 2px; color: var(--muted); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 #mode button[aria-pressed="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--gold); }
 .actions { display: flex; align-items: center; gap: 8px; }
@@ -120,6 +120,14 @@ body.blank { grid-template-columns: 232px minmax(0, 1fr); }
 #empty { display: none; }
 .blank #empty { flex: 1; display: block; overflow: auto; padding: clamp(28px, 8vh, 90px) clamp(24px, 7vw, 110px); }
 .sheet { max-width: 640px; }
+/* wide window: what to do on the left, examples to try on the right */
+@media (min-width: 1200px) {
+  .sheet { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-content: start; }
+  .sheet > * { grid-column: 1; }
+  .sheet > h2, #samples { grid-column: 2; }
+  #empty .sheet > h2 { grid-row: 1; margin: 0 0 8px; align-self: end; }
+  #samples { grid-row: 2 / span 4; align-self: start; }
+}
 .trail { display: flex; gap: 22px; align-items: center; height: 44px; margin-bottom: 18px; color: var(--gold); }
 .trail .track { width: 22px; height: 22px; animation: step .3s both; }
 .trail .track:nth-child(odd) { transform: rotate(80deg) translateX(-7px); }
@@ -138,6 +146,7 @@ body.blank { grid-template-columns: 232px minmax(0, 1fr); }
 #samples button { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; padding: 8px 6px; }
 #samples button:hover { background: var(--side); }
 #samples .track { color: var(--bad); }
+#samples .track.untidy { color: var(--muted); }
 #samples code { font: 13px var(--mono); }
 #samples span { color: var(--muted); }
 #samples b { font-weight: 500; min-width: 68px; text-align: right; }
@@ -159,14 +168,14 @@ body.blank { grid-template-columns: 232px minmax(0, 1fr); }
 #issues li { border-bottom: 1px solid var(--edge); }
 #issues button { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; width: 100%; text-align: left; background: none; border-radius: 0; padding: 10px 16px 11px 8px; line-height: 1.45; align-items: start; }
 #issues button:hover { background: var(--raised); }
-#issues b { font: 600 19px/1.1 var(--display); text-align: right; color: var(--note); }
+#issues b { font: 500 13px/1.45 var(--mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--note); }
 #issues .error b { color: var(--bad); }
 #issues .warn b { color: var(--warn); }
 #issues span { overflow-wrap: anywhere; }
 #support { margin: 0; padding: 8px 16px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--edge); }
 
 dialog { width: 420px; max-width: calc(100vw - 32px); border: 1px solid var(--edge); border-radius: 10px; padding: 18px 20px; background: var(--surface); color: var(--text); box-shadow: 0 24px 70px #0007; }
-dialog::backdrop { background: #14102688; }
+dialog::backdrop { background: #0008; }
 dialog h2 { margin: 0 0 8px; font: 600 19px var(--display); color: var(--text); }
 dialog .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--edge); }
 dialog form { display: flex; justify-content: flex-end; margin-top: 6px; }

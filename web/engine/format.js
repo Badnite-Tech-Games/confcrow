@@ -50,26 +50,29 @@ function nginx(text, unit) {
   let quoted = ''; // the quote of a string that runs over several lines
   let raw = 0; // inside a *_by_lua_block, which is not nginx syntax
   const out = [];
+  const kept = []; // lines inside a string or Lua block: clean() must not touch them
+  const keep = (line) => `\0${kept.push(line) - 1}\0`;
   for (const line of text.split('\n')) {
     if (quoted) {
-      out.push(line);
+      out.push(keep(line));
       if ((line.replace(/\\./g, '').split(quoted).length - 1) % 2) quoted = '';
       continue;
     }
     const b = braces(line);
     if (raw) {
       raw += b.open - b.close;
-      if (raw > 0) out.push(line);
+      if (raw > 0) out.push(keep(line));
       else { depth--; out.push(unit.repeat(Math.max(0, depth)) + line.trim()); }
       continue;
     }
     const at = Math.max(0, depth - b.leading);
-    out.push(line.trim() ? unit.repeat(at) + line.trim() : '');
+    // blanks after an opening quote belong to the string
+    out.push(b.unclosed ? keep(unit.repeat(at) + line.trimStart()) : line.trim() ? unit.repeat(at) + line.trim() : '');
     depth = Math.max(0, depth + b.open - b.close);
     if (b.open > b.close && /_by_lua_block\s*\{$/.test(b.code)) raw = 1;
     if (b.unclosed) quoted = b.unclosed;
   }
-  return clean(out);
+  return clean(out).replace(/\0(\d+)\0/g, (_, i) => kept[i]);
 }
 
 function apache(text, unit) {

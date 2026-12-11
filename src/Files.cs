@@ -14,6 +14,17 @@ public class Files(string data)
     static readonly string[] Skip = [".git", "node_modules", "bin", "obj", ".venv", "__pycache__"];
 
     readonly ConcurrentDictionary<string, string> paths = new();
+    readonly ConcurrentDictionary<string, string> targets = new(); // where each path led when it was opened
+
+    /// The real place of a path: links in the folders above count too.
+    static string Target(string path)
+    {
+        if (System.IO.Path.GetDirectoryName(path) is not { } parent) return path;
+        var here = System.IO.Path.Combine(Target(parent), System.IO.Path.GetFileName(path));
+        FileSystemInfo info = Directory.Exists(here) ? new DirectoryInfo(here) : new FileInfo(here);
+        try { return info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? here; }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return here; } // saving may create it again
+    }
 
     public string Backups => System.IO.Path.Combine(data, "backups");
 
@@ -21,7 +32,9 @@ public class Files(string data)
     {
         path = System.IO.Path.GetFullPath(path);
         var id = paths.FirstOrDefault(p => p.Value == path).Key ?? Guid.NewGuid().ToString("N");
-        paths[id] = path;
+        try { targets[id] = Target(path); }
+        catch (IOException) { targets[id] = path; }
+        paths[id] = path; // last: whoever finds the path also finds its target
         return new(id, System.IO.Path.GetFileName(path), path);
     }
 
@@ -108,6 +121,7 @@ public class Files(string data)
         if (!paths.TryGetValue(id, out var path)) return (null, null, "unknown");
         try
         {
+            if (Target(path) != targets[id]) return (null, null, "changed"); // someone turned it into a link
             var bytes = Encode(r);
             if (bytes.Length > Limit || File.Exists(path) && new FileInfo(path).Length > Limit) return (null, null, "large");
             string? backup = null;

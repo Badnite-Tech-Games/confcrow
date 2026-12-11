@@ -101,6 +101,8 @@ test('tidying never changes what a file says', async () => {
   assert.equal(await format('xml', '<a><b>x y</b></a>'), '<a>\n  <b>x y</b>\n</a>\n');
   assert.match(await format('crontab', '0 1 * * * echo "a  b" c\n'), /echo "a  b" c/);
   assert.equal(await format('nginx', 'x "one\n   two";\n  y 1;\n'), 'x "one\n   two";\ny 1;\n');
+  // trailing blanks and empty lines inside a string are part of it
+  assert.equal(await format('nginx', "  return 200 'a   \n\n\n\nb';\n"), "return 200 'a   \n\n\n\nb';\n");
 });
 
 test('hostile input stays quick, and broken input is not rewritten', async () => {

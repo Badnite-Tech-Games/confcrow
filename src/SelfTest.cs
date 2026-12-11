@@ -43,8 +43,34 @@ public static class SelfTest
             var pub = key.ExportSubjectPublicKeyInfoPem();
             Check(Updater.Verify(pub, "a-2.0.0.exe", [1, 2, 3], sig), "a signed update is accepted");
             Check(!Updater.Verify(pub, "a-2.0.0.exe", [1, 2, 4], sig) && !Updater.Verify(pub, "a-3.0.0.exe", [1, 2, 3], sig), "a changed or renamed update is refused");
+            if (!OperatingSystem.IsWindows()) // making links needs extra rights on Windows
+            {
+                var dir = Directory.CreateTempSubdirectory().FullName;
+                var (file, other) = (Path.Combine(dir, "a.conf"), Path.Combine(dir, "b.conf"));
+                File.WriteAllText(file, "x\n");
+                File.WriteAllText(other, "x\n");
+                var files = new Files(dir);
+                var id = files.Add(file).Id;
+                File.Delete(file);
+                File.CreateSymbolicLink(file, other);
+                Check(files.Save(id, new SaveRequest("y\n", false, false, null)).Problem == "changed" && File.ReadAllText(other) == "x\n", "swapped link");
+                var (sub, away) = (Directory.CreateDirectory(Path.Combine(dir, "sub")).FullName, Directory.CreateDirectory(Path.Combine(dir, "away")).FullName);
+                File.WriteAllText(Path.Combine(sub, "c.conf"), "x\n");
+                File.WriteAllText(Path.Combine(away, "c.conf"), "x\n");
+                var inner = files.Add(Path.Combine(sub, "c.conf")).Id;
+                Directory.Delete(sub, true);
+                Directory.CreateSymbolicLink(sub, away);
+                Check(files.Save(inner, new SaveRequest("y\n", false, false, null)).Problem == "changed", "swapped folder link");
+                Directory.Delete(dir, true);
+            }
+            var gone = Directory.CreateTempSubdirectory().FullName;
+            var again = new Files(gone);
+            var missing = again.Add(Path.Combine(gone, "new.conf")).Id;
+            Check(again.Save(missing, new SaveRequest("a", false, false, null)).Problem is null, "a missing file is created again");
+            Directory.Delete(gone, true);
             var tcp = new[] { "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid", "   0: 0100007F:C350 0100007F:1F90 01 00000000:00000000 00:00000000 00000000  1001 0 5 1" };
-            Check(Peer.Owner(tcp, 50000, 8080) == "1001" && Peer.Owner(tcp, 50001, 8080) is null, "peer owner");
+            Check(Peer.Owner(tcp, 50000, 8080) == "1001" && Peer.Owner(tcp, 50001, 8080) is null
+                && Peer.Owner([tcp[1].Replace("0100007F:C350", "0200007F:C350")], 50000, 8080) is null, "peer owner");
             Check(Updater.Newer("0.4.4", new Version(0, 4, 3, 0)) && !Updater.Newer("0.4.3", new Version(0, 4, 3, 0)) && !Updater.Newer("x", new Version(1, 0)), "version order");
         }
         Console.WriteLine(failed == 0 ? "self-test OK" : $"self-test: {failed} failed");
