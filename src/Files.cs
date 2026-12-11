@@ -33,7 +33,7 @@ public class Files(string data)
         path = System.IO.Path.GetFullPath(path);
         var id = paths.FirstOrDefault(p => p.Value == path).Key ?? Guid.NewGuid().ToString("N");
         try { targets[id] = Target(path); }
-        catch (IOException) { targets[id] = path; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { targets[id] = path; } // Read says why
         paths[id] = path; // last: whoever finds the path also finds its target
         return new(id, System.IO.Path.GetFileName(path), path);
     }

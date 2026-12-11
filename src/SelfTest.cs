@@ -61,6 +61,12 @@ public static class SelfTest
                 Directory.Delete(sub, true);
                 Directory.CreateSymbolicLink(sub, away);
                 Check(files.Save(inner, new SaveRequest("y\n", false, false, null)).Problem == "changed", "swapped folder link");
+                var shut = Directory.CreateDirectory(Path.Combine(dir, "shut")).FullName;
+                File.WriteAllText(Path.Combine(shut, "d.conf"), "x\n");
+                File.SetUnixFileMode(shut, UnixFileMode.None);
+                var locked = files.Add(Path.Combine(shut, "d.conf")).Id; // must not throw
+                Check(Environment.IsPrivilegedProcess || files.Read(locked).Problem is not null && files.Save(locked, new SaveRequest("y\n", false, false, null)).Problem == "denied", "unreadable folder");
+                File.SetUnixFileMode(shut, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
                 Directory.Delete(dir, true);
             }
             var gone = Directory.CreateTempSubdirectory().FullName;
